@@ -1,4 +1,4 @@
-# Chocolate Print Agent v0.3
+# Chocolate Print Agent v0.4
 
 Windows 11 uchun o‘zbekcha tray agenti. Dastlab avtomatik chop etish pauzada. Agent Windows hisobiga kirganda ishga tushadi. Birinchi sozlashdan keyin Google Drive for Desktop va ochiq Chrome kerak bo‘lmaydi.
 
@@ -57,3 +57,9 @@ python layout.py output.pdf design1.png design2.png design3.png --mode contain
 - [Epson L3250/L3251 qo‘llanmasi](https://files.support.epson.com/docid/cpd6/cpd60185/helpcontents.html)
 - [SumatraPDF chop etish argumentlari](https://www.sumatrapdfreader.org/docs/Command-line-arguments)
 - [Google OAuth token muddati](https://developers.google.com/identity/protocols/oauth2/)
+
+### Bitta A4 varaqni qayta ishlatish
+
+Varaq printerga har safar bir xil holatda kirishi kerak. Birinchi buyurtma uchun PDF'da yuqoridagi 1-joy ishlatiladi. Shu varaqni qayta solganda 2-joyni, keyin 3-joyni tanlang. Yangi varaqda 1-joyga qayting. Agent varaqqa avval nima bosilganini aniqlay olmaydi. Chatdan yuborganda «2-joyga print qil» yoki «3-joyga print qil» deb ayting. PDF CLI uchun `--slot 2` yoki `--slot 3` ishlating. Chop etilgan qismini kesib tashlamasdan, to‘liq A4 varaqni qayta kiriting.
+
+Windows hisobiga kirganda ishga tushish sozlamasi yoqilgan bo‘lsa, agent trayda ochiladi va saqlangan avtomatik chop etish rejimini tiklaydi. Drive uzilsa, agent taxminan 12 soniya oralatib qayta ulanadi. Muvaffaqiyatli printer yuborishdan keyin Windows tizim tovushi ishlatiladi.

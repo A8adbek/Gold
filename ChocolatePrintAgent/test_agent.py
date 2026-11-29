@@ -43,6 +43,18 @@ class Tests(unittest.TestCase):
             for actual, expected in zip(box, (17.5, y, 175, 90)):
                 self.assertAlmostEqual(actual / MM, expected, places=3)
 
+    def test_single_design_slots(self):
+        path = Path(self.temp.name) / "design.png"
+        Image.new("RGB", (32, 16)).save(path)
+        for slot, y in enumerate((197.5, 103.5, 9.5), 1):
+            stream = BytesIO()
+            make_pdf(stream, [path], "stretch", slot)
+            pdf = PdfReader(BytesIO(stream.getvalue()))
+            boxes = [args for args, op in ContentStream(pdf.pages[0].get_contents(), pdf).operations
+                     if op == b"re"]
+            self.assertEqual(len(boxes), 1)
+            self.assertAlmostEqual(float(boxes[0][1]) / MM, y, places=3)
+
     def test_preview(self):
         self.assertEqual(render_preview(self.pdf).size, (370, 522))
 

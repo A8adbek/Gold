@@ -6,19 +6,21 @@ BOX_W, BOX_H, GAP = 175, 90, 4
 MM = 72 / 25.4
 
 
-def make_pdf(output, images=(), mode="contain"):
+def make_pdf(output, images=(), mode="contain", slot=1):
     from PIL import Image, ImageOps
     from reportlab.lib.utils import ImageReader
     from reportlab.pdfgen.canvas import Canvas
 
     if len(images) > 3 or mode not in {"contain", "stretch"}:
         raise ValueError("1–3 ta rasm va contain yoki stretch rejimi kerak.")
+    if not 1 <= slot <= 4 - (len(images) or 3):
+        raise ValueError("Rasmlar tanlangan joydan boshlab A4 varaqqa sig‘maydi.")
     doc = Canvas(str(output) if isinstance(output, (str, Path)) else output, pagesize=(210 * MM, 297 * MM))
     count = len(images) or 3
     x = (210 - BOX_W) / 2
-    bottom = (297 - count * BOX_H - (count - 1) * GAP) / 2
+    top_margin = (297 - 3 * BOX_H - 2 * GAP) / 2
     for index in range(count):
-        y = bottom + (count - 1 - index) * (BOX_H + GAP)
+        y = 297 - top_margin - BOX_H - (slot - 1 + index) * (BOX_H + GAP)
         if not images:
             doc.setLineWidth(0.5)
             doc.rect(x * MM, y * MM, BOX_W * MM, BOX_H * MM)
@@ -47,5 +49,6 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("images", nargs="*", type=Path)
     parser.add_argument("--mode", choices=("contain", "stretch"), default="contain")
+    parser.add_argument("--slot", type=int, choices=(1, 2, 3), default=1)
     args = parser.parse_args()
-    make_pdf(args.output, args.images, args.mode)
+    make_pdf(args.output, args.images, args.mode, args.slot)

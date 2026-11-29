@@ -11,7 +11,7 @@ import sys
 import tempfile
 import threading
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from tkinter import ttk, filedialog, messagebox, simpledialog
 
 from drive_queue import Queue, connect, session
 from layout import make_pdf
@@ -33,6 +33,7 @@ def application():
     import win32print
     import winerror
     import winreg
+    import winsound
     import pystray
     from PIL import Image, ImageDraw, ImageTk
 
@@ -155,11 +156,15 @@ def application():
                                 if stop.is_set() or not cfg["live"] or cfg != current:
                                     raise RuntimeError("Agent to‘xtatilgan")
                             submit(current, data, copies)
+                            updates.put(("ding", None))
 
                         Queue(client, current["folder_id"]).scan(db, live, send, report)
                         updates.put(("drive", "Ulandi"))
                     except Exception as exc:
                         status = type(exc).__name__
+                        if client is not None:
+                            client.close()
+                            client = None
                         logger.warning("Drive: %s", status)
                         updates.put(("drive", f"Ulanish xatosi ({status}). Zarur bo‘lsa qayta kiring."))
                 wake.wait(12)
@@ -230,10 +235,10 @@ def application():
             button = ttk.Button(win, text="1 ta sinov varag‘i", command=test)
             button.pack(pady=4)
 
-    def make_preview(images=(), mode="contain", test=False):
+    def make_preview(images=(), mode="contain", test=False, slot=1):
         from io import BytesIO
         data = BytesIO()
-        make_pdf(data, images, mode)
+        make_pdf(data, images, mode, slot)
         preview(data.getvalue(), test)
 
     def template():
@@ -243,11 +248,17 @@ def application():
         if len(selected) > 3:
             messagebox.showerror("Shablon", "1–3 ta rasm tanlang.")
             return
+        slot = 1
+        if len(selected) < 3:
+            slot = simpledialog.askinteger("Varaqdagi joy", "Birinchi bo‘sh joy raqami (tepadan boshlab)",
+                                           initialvalue=1, minvalue=1, maxvalue=4 - len(selected), parent=ui)
+            if slot is None:
+                return
         stretch = messagebox.askyesnocancel(
             "Joylashtirish", "Rasmni 175 × 90 mm gacha cho‘zish kerakmi? Yo‘q tanlansa nisbat saqlanadi.")
         if stretch is not None:
             try:
-                make_preview(selected, "stretch" if stretch else "contain")
+                make_preview(selected, "stretch" if stretch else "contain", slot=slot)
             except Exception:
                 messagebox.showerror("Shablon", "Rasmni ochib bo‘lmadi.")
 
@@ -396,6 +407,11 @@ def application():
                 printer_label.set(f"{value} · IP {cfg['ip']}")
             if key == "jobs":
                 dirty = True
+            if key == "ding":
+                try:
+                    winsound.PlaySound("SystemAsterisk", winsound.SND_ALIAS | winsound.SND_ASYNC)
+                except RuntimeError:
+                    winsound.MessageBeep()
             if key == "message":
                 messagebox.showinfo("Chocolate Print Agent", value)
             if key == "auth_done":
